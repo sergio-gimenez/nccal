@@ -40,6 +40,8 @@ calendar: tell the user which calendar you'd need and let them decide.
 
 - **Read before you propose.** When suggesting a time, run `nccal free` for that day (or
   `nccal list`) and propose a real gap, not a guess.
+- `free` only knows the calendars you can read. The user may keep some hidden from you
+  (`nccal calendars` won't list them), so treat a slot as a proposal, not a booking.
 - **Show before you write several events.** List what you'd create (day, time, title)
   and wait for a yes. A single event the user explicitly asked for, create it directly.
 - **Move, don't recreate.** To change an event, use `nccal edit UID`. Delete only when the

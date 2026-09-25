@@ -85,7 +85,9 @@ def free_slots(events: list[Event], day: date, start: time, end: time, tz: ZoneI
 
 
 def new_uid() -> str:
-    return f"nccal-{uuid.uuid4()}"
+    # 48 random bits: short enough to type in `nccal edit`, and collisions are not a
+    # realistic concern within one person's calendars.
+    return f"nccal-{uuid.uuid4().hex[:12]}"
 
 
 def build_ical(uid: str, title: str, start, end, *, description: str = "", location: str = "",

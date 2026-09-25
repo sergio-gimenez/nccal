@@ -1,21 +1,19 @@
 # nccal
 
+<p>
+  <a href="https://github.com/sergio-gimenez/nccal/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/sergio-gimenez/nccal/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776ab.svg">
+  <img alt="Tested with Nextcloud and Radicale" src="https://img.shields.io/badge/tested%20with-Nextcloud%20%7C%20Radicale-0082c9.svg">
+  <img alt="2 dependencies" src="https://img.shields.io/badge/dependencies-2-brightgreen.svg">
+  <a href="SKILL.md"><img alt="Agent skill included" src="https://img.shields.io/badge/agent%20skill-SKILL.md-8a2be2.svg"></a>
+</p>
+
 A small CalDAV command-line tool for your calendar, with an allowlist that says which calendars may be read and which may be written. I wrote it so an AI agent could plan my training around my real week without being able to touch the rest of my calendar.
 
-```
-$ nccal calendars
-read/write Training
-read       Work
-read       Personal
+![nccal demo: the policy, free slots, creating an event in Training and a refused write to Work](docs/demo.gif)
 
-$ nccal free 2026-09-26 --min 60
-Sat 2026-09-26, free slots of at least 60 min between 08:00 and 21:00:
-  08:00-11:00 (180 min)
-  11:50-21:00 (550 min)
-
-$ nccal add --title "Threshold run 36'" --start "2026-09-26 19:00" --duration 45m --alarm 30m
-created 'Threshold run 36'' 2026-09-26T19:00:00+02:00 → 2026-09-26T19:45:00+02:00 in Training (uid=nccal-…)
-```
+<sub>Recorded against a throwaway Radicale server with made-up calendars; `demo/` has the script.</sub>
 
 ## Why it exists
 
@@ -80,6 +78,8 @@ Exit codes are stable, so an agent can tell a refusal from a broken network:
 | 4 | configuration problem |
 | 5 | the server answered with an error |
 
+Hidden calendars are invisible to every command, `free` included: an event in a hidden calendar doesn't make that time busy. The demo shows it, since the Partner calendar has a dinner at 19:00 and `free` still offers 17:00-21:00. If you want a calendar to block time without the agent reading it, don't hide it; that's a trade-off you have to choose, and nccal won't make it for you.
+
 Writes to a calendar outside `write` fail before any HTTP request leaves the machine. New events go out with `If-None-Match: *`, so nccal can't overwrite something that already exists by accident.
 
 ## What the allowlist does and doesn't protect
@@ -90,7 +90,7 @@ If you need a hard boundary, create a separate Nextcloud user for the agent and 
 
 ## Compatibility
 
-Tested against Nextcloud 32. Discovery follows RFC 4791 and RFC 6764 (`current-user-principal`, then `calendar-home-set`), so Radicale, Baïkal and other standard servers should work too, although I haven't tried them yet. Reports are welcome.
+Tested against Nextcloud 32 and Radicale 3.8. Discovery follows RFC 4791 and RFC 6764 (`current-user-principal`, then `calendar-home-set`), so Baïkal and other standard servers should work as well; I haven't tried them, and reports are welcome.
 
 One Nextcloud detail worth knowing: calendars imported from Google Calendar get collection names with a literal `+` and `%28` in them, and the popular `caldav` Python library decodes those paths once too often and gets a 404 for every request. nccal uses hrefs exactly as the server returns them.
 
@@ -102,7 +102,15 @@ python -m venv .venv && .venv/bin/pip install -e '.[test]'
 .venv/bin/pytest
 ```
 
-The tests run against a fake CalDAV server; nothing touches the network.
+The tests run against a fake CalDAV server; nothing touches the network. To regenerate the GIF you need `radicale`, `asciinema` and [`agg`](https://github.com/asciinema/agg):
+
+```sh
+.venv/bin/pip install radicale
+demo/radicale.sh start
+asciinema rec --overwrite --cols 100 --rows 26 -c demo/play.sh demo/nccal.cast
+agg --font-size 18 --speed 1.15 --theme monokai --last-frame-duration 4 demo/nccal.cast docs/demo.gif
+demo/radicale.sh stop
+```
 
 ## License
 

@@ -45,15 +45,16 @@ def cmd_list(client: Client, a) -> None:
     events = _events(client, start, start + timedelta(days=a.days), a.calendar)
     if a.json:
         return _print_json([e.as_dict() for e in events])
+    writable = {c.name for c in client.calendars() if c.writable}
+    width = min(max((len(e.title) for e in events), default=0), 48)
     day = None
     for e in events:
         if e.start.date() != day:
             day = e.start.date()
             print(f"\n{e.start:%a %Y-%m-%d}")
         when = "all day" if e.all_day else f"{e.start:%H:%M}-{e.end:%H:%M}"
-        writable = any(c.name == e.calendar and c.writable for c in client.calendars())
-        print(f"  {when:<12} {e.title[:50]:<50} [{e.calendar}]"
-              f"{'  @ ' + e.location[:30] if e.location else ''}{'  uid=' + e.uid if writable else ''}")
+        print(f"  {when:<12} {e.title[:width]:<{width}}  [{e.calendar}]"
+              f"{'  @ ' + e.location[:30] if e.location else ''}{'  uid=' + e.uid if e.calendar in writable else ''}")
     if not events:
         print("no events")
 
@@ -72,6 +73,16 @@ def cmd_free(client: Client, a) -> None:
         print(f"  {s:%H:%M}-{e:%H:%M} ({int((e - s).total_seconds() // 60)} min)")
     if not gaps:
         print("  none")
+
+
+def _when(start, end) -> str:
+    """Human form: 'Thu 2026-10-01 18:00-18:45', or dates for all-day (end shown inclusive)."""
+    if not isinstance(start, datetime):
+        last = end - timedelta(days=1)
+        return f"{start:%a %Y-%m-%d}" + (f" to {last:%a %Y-%m-%d}" if last != start else "") + " (all day)"
+    if start.date() == end.date():
+        return f"{start:%a %Y-%m-%d %H:%M}-{end:%H:%M}"
+    return f"{start:%a %Y-%m-%d %H:%M} to {end:%a %Y-%m-%d %H:%M}"
 
 
 def _span(a, tz):
@@ -99,7 +110,7 @@ def cmd_add(client: Client, a) -> None:
     result = {"uid": uid, "calendar": cal.name, "title": a.title, "start": start.isoformat(), "end": end.isoformat()}
     if a.json:
         return _print_json(result)
-    print(f"created '{a.title}' {result['start']} → {result['end']} in {cal.name} (uid={uid})")
+    print(f"created '{a.title}' {_when(start, end)} in {cal.name} (uid={uid})")
 
 
 def cmd_edit(client: Client, a) -> None:
@@ -127,7 +138,7 @@ def cmd_edit(client: Client, a) -> None:
     client.put(cal, href, new, create=False)
     if a.json:
         return _print_json({"uid": a.uid, "calendar": cal.name, "start": str(start), "end": str(end)})
-    print(f"updated {a.uid} in {cal.name}: {start} → {end}")
+    print(f"updated {a.uid} in {cal.name}: {_when(start, end)}")
 
 
 def cmd_delete(client: Client, a) -> None:

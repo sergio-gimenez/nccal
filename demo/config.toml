@@ -1,0 +1,9 @@
+url = "http://127.0.0.1:5232"
+username = "demo"
+password_cmd = "pass show caldav/demo"
+timezone = "Europe/Madrid"
+
+[calendars]
+read  = ["*"]
+write = ["Training"]
+hide  = ["Partner"]
