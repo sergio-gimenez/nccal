@@ -1,0 +1,21 @@
+# nccal configuration. Copy to ~/.config/nccal/config.toml and `chmod 600` it.
+# Every field can be overridden with an environment variable (NCCAL_URL, NCCAL_USERNAME,
+# NCCAL_PASSWORD, NCCAL_PASSWORD_CMD, NCCAL_TIMEZONE, NCCAL_READ, NCCAL_WRITE, NCCAL_HIDE).
+
+# CalDAV endpoint. Nextcloud: https://HOST/remote.php/dav
+url = "https://cloud.example.com/remote.php/dav"
+username = "alice"
+
+# Pick one. An app password is strongly recommended over your login password.
+password_cmd = "pass show nextcloud/nccal"
+# password = "xxxxx-xxxxx-xxxxx-xxxxx-xxxxx"
+
+timezone = "Europe/Madrid"
+
+[calendars]
+# Display names. "*" means every calendar that is not hidden.
+read = ["*"]
+# Calendars nccal may create, edit or delete events in. Empty = read-only.
+write = ["Training"]
+# Never read, listed or written, even when read = ["*"].
+hide = ["Partner"]

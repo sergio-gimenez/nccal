@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nccal"
+dynamic = ["version"]
+description = "CalDAV calendar CLI with a read/write allowlist, for people and AI agents"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Sergio Giménez" }]
+requires-python = ">=3.11"
+dependencies = ["requests>=2.28", "icalendar>=5.0"]
+keywords = ["caldav", "nextcloud", "calendar", "cli", "ai-agent", "llm"]
+classifiers = [
+    "Environment :: Console",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Office/Business :: Scheduling",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+nccal = "nccal.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/sergio-gimenez/nccal"
+
+[tool.hatch.version]
+path = "src/nccal/__init__.py"
