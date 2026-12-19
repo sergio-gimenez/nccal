@@ -7,6 +7,7 @@
   <img alt="Tested with Nextcloud and Radicale" src="https://img.shields.io/badge/tested%20with-Nextcloud%20%7C%20Radicale-0082c9.svg">
   <img alt="2 dependencies" src="https://img.shields.io/badge/dependencies-2-brightgreen.svg">
   <a href="SKILL.md"><img alt="Agent skill included" src="https://img.shields.io/badge/agent%20skill-SKILL.md-8a2be2.svg"></a>
+  <a href="https://ko-fi.com/sergiogimenez"><img alt="Buy me a coffee on Ko-fi" src="https://img.shields.io/badge/Ko--fi-buy%20me%20a%20coffee-FF6433?logo=kofi&logoColor=white"></a>
 </p>
 
 A small CalDAV command-line tool for your calendar, with an allowlist that says which calendars may be read and which may be written. I wrote it so an AI agent could plan my training around my real week without being able to touch the rest of my calendar.
